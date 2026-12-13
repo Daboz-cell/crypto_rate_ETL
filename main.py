@@ -19,7 +19,7 @@ def run_pipeline(symbols):
     print(f"{'Symbol':<12}{'USD Price':>15}{'KES Price':>18}")
     print("-" * 45)
     for r in records:
-        print(f"{r['symbol']:<12}{r['usd_price']:>15,.2f}{r['ksh_price']:>18,.2f}")
+        print(f"{r['symbol']:<12}{r['usd_price']:>15,.4f}{r['ksh_price']:>18,.2f}")
     print()
 
 
@@ -36,6 +36,12 @@ def main():
     symbols = args.symbol.split(",")
     try:
         run_pipeline(symbols)
+    except ValueError as e:
+        print(f"Input ERROR: {e}")
+        sys.exit(1)
+    except requests.exceptions.HTTPError as e:
+        print(f"API ERROR: The server returned an error ({e}).")
+        sys.exit(1)
     except requests.exceptions.ConnectionError:
         print("Network ERROR: Unable to connect to the API. Please check your internet connection.")
         sys.exit(1) # exit with a non-zero code so callers know this run failed
